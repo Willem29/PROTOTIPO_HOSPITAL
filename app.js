@@ -78,13 +78,26 @@ function toast(msg) {
   }, 1800);
 }
 
-function setTitle(t) { $('#view-title').textContent = t; }
+// Mapa de títulos en español para las rutas
+const TITLE_MAP = {
+  dashboard: "Dashboard",
+  his: "HISTORIA (Pacientes)",
+  lab: "Laboratorio",
+  pharmacy: "Farmacia",
+  billing: "Facturación"
+};
+
+// setTitle acepta el nombre de la ruta y escribe el título traducido
+function setTitle(routeName) {
+  const title = TITLE_MAP[routeName] || routeName || '';
+  $('#view-title').textContent = title;
+}
 
 function routeTo(name) {
   $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.route === name));
   $$('.view').forEach(v => v.classList.add('hidden'));
   $(`#view-${name}`).classList.remove('hidden');
-  setTitle(name.charAt(0).toUpperCase() + name.slice(1));
+  setTitle(name);
   if (name === 'dashboard') renderDashboard();
   if (name === 'his') renderHISList();
   if (name === 'lab') renderLabOrders();
@@ -382,6 +395,6 @@ $('#btn-reset').addEventListener('click', () => {
   }
 });
 
-// Inicialización
 routeTo('dashboard');
 renderDashboard();
+
