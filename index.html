@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital Unified – Prototipo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="title">Hospital</div>
+    </div>
+    <nav class="nav">
+      <button data-route="dashboard" class="nav-item active">Dashboard</button>
+      <button data-route="his" class="nav-item">HIS (Pacientes)</button>
+      <button data-route="lab" class="nav-item">Laboratorio</button>
+      <button data-route="pharmacy" class="nav-item">Farmacia</button>
+      <button data-route="billing" class="nav-item">Facturación</button>
+      <div class="spacer"></div>
+      <button id="btn-reset" class="nav-item danger">🔄 Reiniciar datos</button>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="header">
+      <h1 id="view-title">Dashboard</h1>
+      <div class="status">Prototipo local • <span id="status-chip">Sin servidor</span></div>
+    </header>
+
+    <section id="view-dashboard" class="view">
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title">Pacientes</div>
+          <div class="metric"><span id="m-patients">0</span></div>
+          <div class="muted">Total registrados</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Órdenes de laboratorio</div>
+          <div class="metric"><span id="m-laborders">0</span></div>
+          <div class="muted">Acumulado</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Reclamaciones</div>
+          <div class="metric"><span id="m-claims">0</span></div>
+          <div class="muted">Borrador + Enviadas</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Inventario bajo</div>
+        <table class="table" id="tbl-low-inventory">
+          <thead><tr><th>Medicamento</th><th>Código</th><th>Cantidad</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-his" class="view hidden">
+      <div class="card">
+        <div class="card-title">Buscar pacientes</div>
+        <div class="row">
+          <input id="his-q" class="input" placeholder="Nombre, Apellido, Documento o MRN">
+          <button id="his-btn-search" class="btn">Buscar</button>
+        </div>
+        <table class="table" id="his-table">
+          <thead><tr><th>Apellidos</th><th>Nombres</th><th>Documento</th><th>Nacimiento</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Nuevo paciente</div>
+        <form id="his-form" class="grid grid-4">
+          <div><label>Nombre</label><input name="firstName" class="input" required></div>
+          <div><label>Apellido</label><input name="lastName" class="input" required></div>
+          <div><label>Fecha Nacimiento</label><input type="date" name="birthDate" class="input"></div>
+          <div><label>Documento</label><input name="nationalId" class="input"></div>
+          <div class="grid-span-4"><label>Dirección</label><input name="address" class="input"></div>
+          <div><label>Teléfono</label><input name="phone" class="input"></div>
+          <div><label>Email</label><input type="email" name="email" class="input"></div>
+          <div class="grid-span-4 right"><button class="btn">Guardar</button></div>
+        </form>
+        <div class="hint">El sistema intenta evitar duplicados (MPI simple) usando Documento o Nombre+Apellido+Fecha.</div>
+      </div>
+    </section>
+
+    <section id="view-lab" class="view hidden">
+      <div class="card">
+        <div class="card-title">Órdenes por paciente</div>
+        <div class="row">
+          <input id="lab-pid" class="input" placeholder="ID paciente">
+          <button id="lab-btn-list" class="btn">Listar</button>
+        </div>
+        <table class="table" id="lab-table">
+          <thead><tr><th>Fecha</th><th>Código</th><th>Prueba</th><th>Estado</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Nueva orden</div>
+          <form id="lab-form-order" class="grid grid-2">
+            <div><label>ID Paciente</label><input name="patientId" class="input" required></div>
+            <div><label>Código Examen Laboratorio</label><input name="code" class="input" required></div>
+            <div class="grid-span-2"><label>Nombre prueba</label><input name="display" class="input" required></div>
+            <div class="grid-span-2 right"><button class="btn">Crear</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">Agregar resultado</div>
+          <form id="lab-form-result" class="grid grid-2">
+            <div><label>Código Orden</label><input name="labOrderId" class="input" required></div>
+            <div><label>Valor Resultado</label><input name="value" class="input" required></div>
+            <div><label>Unidad de Medida</label><input name="unit" class="input"></div>
+            <div><label>Rango Referrencia</label><input name="refRange" class="input"></div>
+            <div class="grid-span-2 right"><button class="btn">Guardar</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-pharmacy" class="view hidden">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Catálogo de medicamentos</div>
+          <table class="table" id="pharm-meds">
+            <thead><tr><th>Nombre</th><th>Código</th><th>Forma</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Inventario</div>
+          <table class="table" id="pharm-inventory">
+            <thead><tr><th>Medicamento</th><th>Código</th><th>Cantidad</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Dispensar</div>
+        <form id="pharm-dispense" class="grid grid-4">
+          <div class="grid-span-2"><label>Paciente (ID)</label><input name="patientId" class="input" required></div>
+          <div class="grid-span-2">
+            <label>Medicamento</label>
+            <select name="medicationCodeId" class="input" required></select>
+          </div>
+          <div><label>Cantidad</label><input type="number" name="quantity" class="input" min="1" value="1" required></div>
+          <div class="grid-span-3"><label>Notas</label><input name="notes" class="input"></div>
+          <div class="grid-span-4 right"><button class="btn">Guardar</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-billing" class="view hidden">
+      <div class="card">
+        <div class="card-title">Nueva reclamación</div>
+        <form id="bill-new" class="row">
+          <input name="patientId" class="input" placeholder="ID paciente" required>
+          <button class="btn">Crear</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">Reclamación activa</div>
+        <div id="bill-active" class="muted">No hay reclamación activa.</div>
+        <form id="bill-item" class="grid grid-4 hidden">
+          <div><label>Código</label><input name="code" class="input" required></div>
+          <div class="grid-span-2"><label>Descripción</label><input name="description" class="input" required></div>
+          <div><label>Cant.</label><input type="number" name="qty" class="input" min="1" value="1" required></div>
+          <div><label>Precio unit.</label><input type="number" step="0.01" name="unitPrice" class="input" value="0" required></div>
+          <div class="grid-span-4 right"><button class="btn">Agregar ítem</button></div>
+        </form>
+        <table class="table hidden" id="bill-table">
+          <thead><tr><th>Código</th><th>Descripción</th><th>Cant.</th><th>Unit.</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td colspan="4" class="right"><strong>Total</strong></td><td id="bill-total">$0.00</td></tr></tfoot>
+        </table>
+        <div class="right"><button id="bill-submit" class="btn hidden">Enviar</button></div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
